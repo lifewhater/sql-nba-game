@@ -1,5 +1,5 @@
 """
-CSCI 126 - Phase 5: Data Mining & Insight Charts
+CSCI 126 Data Mining & Insight Charts
 Generates charts from nba.db for the tri-fold poster.
 Run:  python generate_charts.py
 Requires: pip install matplotlib pandas seaborn
@@ -64,9 +64,9 @@ plt.close()
 print("Chart 1 saved: Top 15 All-Time Scorers")
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 # CHART 2 — League Average PPG by Season (trend over time)
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 q2 = """
 SELECT g.season,
        ROUND(AVG(s.points), 2) AS avg_ppg

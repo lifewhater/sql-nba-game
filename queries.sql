@@ -1,14 +1,15 @@
 -- NBA Player Efficiency Analysis
--- Research question: Which players produce the most per minute played,
--- and do coaches reward efficient players with more playing time?
+-- Trying to figure out which players are actually doing the most with their time on court,
+-- and whether coaches even notice. The real question: does efficiency actually translate to
+-- more playing time, or are coaches just running their favorites?
 --
--- Efficiency formula (NBA standard):
+-- Efficiency formula (standard NBA stat):
 --   (PTS + REB + AST + STL + BLK - missed_FG - missed_FT - TO) / minutes_played
 
 
 -- Query 1: Multi-table JOIN
--- Average efficiency rating per player across all games they appeared in.
--- Requires a meaningful sample: at least 500 total minutes played.
+-- Who's the most efficient player per minute across the season?
+-- Capped at 500+ total minutes so we're not crowning someone who had two great games.
 SELECT
     p.player_name,
     t.nickname                              AS team,
@@ -32,8 +33,8 @@ LIMIT 20;
 
 
 -- Query 2: GROUP BY with aggregation
--- Which teams field the most efficient rosters on average?
--- Helps connect individual efficiency to team-level outcomes.
+-- Zooming out — which teams are getting the most out of their whole roster?
+-- A superstar can hide a lot of inefficiency, so looking at team-wide averages tells a different story.
 SELECT
     t.city,
     t.nickname                              AS team,
@@ -53,8 +54,8 @@ ORDER BY avg_roster_efficiency DESC;
 
 
 -- Query 3: CTE
--- Most efficient player on each team (minimum 200 minutes to qualify).
--- Shows the top performer per roster — useful for comparing stars across franchises.
+-- Best player on each team by efficiency — kind of like finding who the real engine is.
+-- Set the bar at 200 minutes so bench warmers don't accidentally top the list.
 WITH player_efficiency AS (
     SELECT
         pgs.player_id,
@@ -92,8 +93,8 @@ ORDER BY efficiency_per_min DESC;
 
 
 -- Query 4: Filtering on derived data
--- Players who perform above the league-average efficiency.
--- Shows how far above (or below) average each qualifying player lands.
+-- Filter down to just the players beating league average, and show by how much.
+-- The pct_above_avg column is the interesting part — separates the merely good from the genuinely elite.
 WITH league_avg AS (
     SELECT AVG(
         (pgs.points + pgs.rebounds + pgs.assists + pgs.steals + pgs.blocks
@@ -135,11 +136,11 @@ WHERE pe.efficiency_per_min > la.avg_efficiency
 ORDER BY pct_above_avg DESC;
 
 
--- Query 5: Non-obvious conclusion
--- Do coaches actually reward efficient players with more playing time?
--- Splits all qualifying players into 4 efficiency quartiles and compares
--- their average minutes per game. If coaching decisions track efficiency,
--- minutes should rise with each quartile.
+-- Query 5: The actual interesting question
+-- Do coaches give more minutes to efficient players, or not?
+-- Split everyone into 4 efficiency buckets and compare how many minutes each group averages.
+-- If the numbers go up cleanly from quartile 1 to 4, coaches are doing their jobs.
+-- If not... that's a story worth telling.
 WITH player_stats AS (
     SELECT
         pgs.player_id,
